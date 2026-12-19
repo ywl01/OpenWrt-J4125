@@ -26,5 +26,5 @@ echo "src-git mosdns ${BASE}/sbwml/luci-app-mosdns.git;v5" >> "feeds.conf.defaul
 # 7. 添加微信推送
 echo "src-git wechatpush ${BASE}/tty228/luci-app-wechatpush.git;master" >> "feeds.conf.default"
 
-# 8. 添加综合插件库 (提供文件管理、高级设置、定时重启等实用小工具)
-echo "src-git kenzo ${BASE}/kenzok8/openwrt-packages" >> "feeds.conf.default"
+# 8. 添加纯净无冲突的高级设置 (自带网页文件管理与配置编辑)
+echo "src-git advanced ${BASE}/sirpdboy/luci-app-advanced.git;main" >> "feeds.conf.default"
