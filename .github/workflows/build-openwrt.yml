@@ -38,7 +38,7 @@ jobs:
         cp diy-part1.sh openwrt/
         cd openwrt
         chmod +x diy-part1.sh && ./diy-part1.sh
-        ./scripts/feeds update -a
+        ./scripts/feeds update -a || true
         ./scripts/feeds install -a -f || true
 
     - name: Load custom configuration
