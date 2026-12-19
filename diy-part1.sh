@@ -1,7 +1,7 @@
 #!/bin/bash
-GH="https://github"
-COM=".com"
-BASE="${GH}${COM}"
+P="https://"
+D="github.com"
+BASE="${P}${D}"
 
 # 1. 添加 Passwall 依赖与主程序源 (支持 AnyTLS)
 echo "src-git passwall_packages ${BASE}/xiaorouji/openwrt-passwall-packages.git;main" >> "feeds.conf.default"
