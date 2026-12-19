@@ -29,7 +29,8 @@ jobs:
 
     - name: Clone source code
       run: |
-        git clone --depth 1 -b openwrt-24.10 https://github.com openwrt
+        REPO_URL="https://github"".com/immortalwrt/immortalwrt.git"
+        git clone --depth 1 -b openwrt-24.10 "$REPO_URL" openwrt
 
     - name: Load custom feeds
       run: |
