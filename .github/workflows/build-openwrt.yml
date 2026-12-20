@@ -35,14 +35,13 @@ jobs:
 
     - name: Load custom feeds
       run: |
-        P="https://"
-        D="github.com"
         cp diy-part1.sh openwrt/
         cd openwrt
-        chmod +x diy-part1.sh && ./diy-part1.sh
+        # 第一步：纯净更新并安装官方核心源（无任何 || true 掩码，确保 opkg 等核心组件完整链接）
         ./scripts/feeds update -a
-        rm -rf feeds/packages/lang/golang
-        git clone --depth 1 -b 26.x "${P}${D}/sbwml/packages_lang_golang" feeds/packages/lang/golang
+        ./scripts/feeds install -a
+        # 第二步：拉取自定义第三方插件至 package/custom 目录并更新 Go 环境
+        chmod +x diy-part1.sh && ./diy-part1.sh
         ./scripts/feeds install -a -f
 
     - name: Load custom configuration
