@@ -35,11 +35,15 @@ jobs:
 
     - name: Load custom feeds
       run: |
+        P="https://"
+        D="github.com"
         cp diy-part1.sh openwrt/
         cd openwrt
         chmod +x diy-part1.sh && ./diy-part1.sh
-        ./scripts/feeds update -a || true
-        ./scripts/feeds install -a -f || true
+        ./scripts/feeds update -a
+        rm -rf feeds/packages/lang/golang
+        git clone --depth 1 -b 26.x "${P}${D}/sbwml/packages_lang_golang" feeds/packages/lang/golang
+        ./scripts/feeds install -a -f
 
     - name: Load custom configuration
       run: |
@@ -73,18 +77,18 @@ jobs:
         CONFIG_PACKAGE_luci-app-mosdns=y
         CONFIG_PACKAGE_luci-app-smartdns=y
 
-        # 4. 组网、穿透与 DDNS
+        # 4. 组网、穿透与 DDNS (Lucky 内置微信/TG推送通知)
         CONFIG_PACKAGE_luci-app-lucky=y
         CONFIG_PACKAGE_luci-app-tailscale=y
         CONFIG_PACKAGE_luci-app-zerotier=y
         CONFIG_PACKAGE_luci-app-wireguard=y
         CONFIG_PACKAGE_luci-app-ddns-go=y
 
-        # 5. 存储管理、Docker、局域网共享与影音串流
+        # 5. 存储管理、Docker、局域网共享与影音串流 (OpenList 为 Alist 官方继任者)
         CONFIG_PACKAGE_luci-app-diskman=y
         CONFIG_PACKAGE_luci-app-dockerman=y
         CONFIG_PACKAGE_luci-app-samba4=y
-        CONFIG_PACKAGE_luci-app-alist=y
+        CONFIG_PACKAGE_luci-app-openlist2=y
         CONFIG_PACKAGE_luci-app-iptvhelper=y
         CONFIG_PACKAGE_luci-app-udpxy=y
 
@@ -104,7 +108,6 @@ jobs:
         CONFIG_PACKAGE_luci-app-advanced=y
         CONFIG_PACKAGE_luci-app-ramfree=y
         CONFIG_PACKAGE_luci-app-vlmcsd=y
-        CONFIG_PACKAGE_luci-app-wechatpush=y
         CONFIG_PACKAGE_luci-app-wol=y
         CONFIG_PACKAGE_luci-app-cpufreq=y
         CONFIG_PACKAGE_luci-app-access-control=y
