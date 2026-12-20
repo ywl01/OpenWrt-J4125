@@ -3,15 +3,21 @@ P="https://"
 D="github.com"
 BASE="${P}${D}"
 
-# 1. 添加标准多包 Feeds 源 (Passwall全家桶 / Nikki / OpenClash / OpenList / Lucky / MosDNS)
-echo "src-git passwall_packages ${BASE}/xiaorouji/openwrt-passwall-packages.git;main" >> "feeds.conf.default"
-echo "src-git passwall ${BASE}/xiaorouji/openwrt-passwall.git;main" >> "feeds.conf.default"
-echo "src-git passwall2 ${BASE}/xiaorouji/openwrt-passwall2.git;main" >> "feeds.conf.default"
-echo "src-git nikki ${BASE}/nikkinikki-org/OpenWrt-nikki.git;main" >> "feeds.conf.default"
-echo "src-git openclash ${BASE}/vernesong/OpenClash.git;master" >> "feeds.conf.default"
-echo "src-git openlist ${BASE}/sbwml/luci-app-openlist2.git;main" >> "feeds.conf.default"
-echo "src-git lucky ${BASE}/gdy666/luci-app-lucky.git;main" >> "feeds.conf.default"
-echo "src-git mosdns ${BASE}/sbwml/luci-app-mosdns.git;v5" >> "feeds.conf.default"
+# 1. 升级 Go 语言编译环境至 26.x（OpenList、MosDNS v5、Nikki 等现代插件必需）
+rm -rf feeds/packages/lang/golang
+git clone --depth 1 -b 26.x "${BASE}/sbwml/packages_lang_golang" feeds/packages/lang/golang
 
-# 2. 克隆独立单包插件 (网页高级设置与文件管理)
-git clone --depth 1 "${BASE}/sirpdboy/luci-app-advanced.git" package/luci-app-advanced
+# 2. 移除官方源中版本较旧的同名网络组件，避免与新版插件冲突
+rm -rf feeds/packages/net/{xray-core,v2ray-core,v2ray-geodata,sing-box,chinadns-ng,mosdns}
+
+# 3. 将所有第三方插件直接克隆到 package/custom/ 目录（绕开 feeds 索引器格式警告）
+mkdir -p package/custom
+git clone --depth 1 -b main "${BASE}/xiaorouji/openwrt-passwall-packages.git" package/custom/passwall_packages
+git clone --depth 1 -b main "${BASE}/xiaorouji/openwrt-passwall.git" package/custom/passwall
+git clone --depth 1 -b main "${BASE}/xiaorouji/openwrt-passwall2.git" package/custom/passwall2
+git clone --depth 1 -b main "${BASE}/nikkinikki-org/OpenWrt-nikki.git" package/custom/nikki
+git clone --depth 1 -b master "${BASE}/vernesong/OpenClash.git" package/custom/openclash
+git clone --depth 1 -b main "${BASE}/sbwml/luci-app-openlist2.git" package/custom/openlist
+git clone --depth 1 -b main "${BASE}/gdy666/luci-app-lucky.git" package/custom/lucky
+git clone --depth 1 -b v5 "${BASE}/sbwml/luci-app-mosdns.git" package/custom/mosdns
+git clone --depth 1 -b main "${BASE}/sirpdboy/luci-app-advanced.git" package/custom/luci-app-advanced
