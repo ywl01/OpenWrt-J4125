@@ -11,11 +11,22 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v4
 
+    - name: Free Disk Space (Ubuntu)
+      uses: jlumbroso/free-disk-space@main
+      with:
+        tool-cache: false
+        android: true
+        dotnet: true
+        haskell: true
+        large-packages: true
+        docker-images: true
+        swap-storage: true
+
     - name: Initialization environment
       env:
         DEBIAN_FRONTEND: noninteractive
       run: |
-        sudo rm -rf /etc/apt/sources.list.d/* /usr/share/dotnet /usr/local/lib/android /opt/ghc
+        sudo rm -rf /etc/apt/sources.list.d/*
         sudo -E apt-get -qq update
         sudo -E apt-get -qq install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
         bzip2 ccache cmake cpio curl device-tree-compiler fastjar flex gawk gettext gcc-multilib g++-multilib \
@@ -37,10 +48,8 @@ jobs:
       run: |
         cp diy-part1.sh openwrt/
         cd openwrt
-        # 第一步：纯净更新并安装官方核心源（无任何 || true 掩码，确保 opkg 等核心组件完整链接）
         ./scripts/feeds update -a
         ./scripts/feeds install -a
-        # 第二步：拉取自定义第三方插件至 package/custom 目录并更新 Go 环境
         chmod +x diy-part1.sh && ./diy-part1.sh
         ./scripts/feeds install -a -f
 
