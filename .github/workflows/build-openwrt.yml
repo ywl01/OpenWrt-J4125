@@ -14,7 +14,7 @@ jobs:
     - name: Free Disk Space (Ubuntu)
       uses: jlumbroso/free-disk-space@main
       with:
-        tool-cache: true
+        preinstalled-runtimes: true
         android: true
         dotnet: true
         haskell: true
@@ -37,7 +37,6 @@ jobs:
         unzip vim wget xmlto xxd zlib1g-dev
         sudo -E apt-get -qq autoremove --purge
         sudo -E apt-get -qq clean
-        df -h /
 
     - name: Clone source code
       run: |
@@ -77,8 +76,7 @@ jobs:
         CONFIG_PACKAGE_kmod-r8169=y
         CONFIG_PACKAGE_kmod-r8125=y
 
-        # 2. 核心代理全家桶 (全面支持 AnyTLS)
-        CONFIG_PACKAGE_luci-app-passwall=y
+        # 2. 核心代理三巨头 (支持 AnyTLS，去掉重复的初代 Passwall 提速编译)
         CONFIG_PACKAGE_luci-app-passwall2=y
         CONFIG_PACKAGE_luci-app-nikki=y
         CONFIG_PACKAGE_luci-app-openclash=y
@@ -95,7 +93,7 @@ jobs:
         CONFIG_PACKAGE_luci-app-wireguard=y
         CONFIG_PACKAGE_luci-app-ddns-go=y
 
-        # 5. 存储管理与影音串流 (已去掉 KSMBD；Docker 刷机后后台一键安装)
+        # 5. 存储管理与影音串流
         CONFIG_PACKAGE_luci-app-diskman=y
         CONFIG_PACKAGE_luci-app-openlist2=y
         CONFIG_PACKAGE_luci-app-iptvhelper=y
@@ -110,10 +108,9 @@ jobs:
         CONFIG_PACKAGE_nft-fullcone=y
         CONFIG_PACKAGE_luci-app-upnp=y
 
-        # 7. 监控、运维、定时重启与实用工具
+        # 7. 监控、运维、定时重启与实用工具 (保留 nlbwmon 流量统计，去掉极耗时的 netdata)
         CONFIG_PACKAGE_luci-app-autoreboot=y
         CONFIG_PACKAGE_luci-app-nlbwmon=y
-        CONFIG_PACKAGE_luci-app-netdata=y
         CONFIG_PACKAGE_luci-app-advanced=y
         CONFIG_PACKAGE_luci-app-ramfree=y
         CONFIG_PACKAGE_luci-app-vlmcsd=y
@@ -133,8 +130,9 @@ jobs:
     - name: Compile the firmware
       run: |
         cd openwrt
-        make -j$(nproc) || make -j1 V=s
-        df -h /
+        make tools/compile -j$(nproc)
+        make toolchain/compile -j$(nproc)
+        make -j$(nproc) || make -j$(nproc) || make -j1 V=s
 
     - name: Upload firmware to release
       uses: softprops/action-gh-release@v2
