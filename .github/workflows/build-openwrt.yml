@@ -37,7 +37,6 @@ jobs:
         unzip vim wget xmlto xxd zlib1g-dev
         sudo -E apt-get -qq autoremove --purge
         sudo -E apt-get -qq clean
-        echo "=== 清理后可用磁盘空间 ==="
         df -h /
 
     - name: Clone source code
@@ -66,8 +65,8 @@ jobs:
         CONFIG_TARGET_x86_64_DEVICE_generic=y
         CONFIG_TARGET_IMAGES_GZIP=y
         CONFIG_TARGET_KERNEL_PARTSIZE=64
-        # 2GB 系统分区，剩余约 12GB 留给 DiskMan 挂载独立数据盘
-        CONFIG_TARGET_ROOTFS_PARTSIZE=2048
+        # 1GB 系统分区（装全部插件绰绰有余），剩余约 13GB 留给 DiskMan 挂载独立数据盘
+        CONFIG_TARGET_ROOTFS_PARTSIZE=1024
         # 边编译边自动删除临时中间文件，彻底防止磁盘爆满
         CONFIG_AUTOREMOVE=y
 
@@ -96,10 +95,8 @@ jobs:
         CONFIG_PACKAGE_luci-app-wireguard=y
         CONFIG_PACKAGE_luci-app-ddns-go=y
 
-        # 5. 存储管理、Docker、内核级局域网共享(ksmbd)与影音串流
+        # 5. 存储管理与影音串流 (已去掉 KSMBD；Docker 刷机后后台一键安装)
         CONFIG_PACKAGE_luci-app-diskman=y
-        CONFIG_PACKAGE_luci-app-dockerman=y
-        CONFIG_PACKAGE_luci-app-ksmbd=y
         CONFIG_PACKAGE_luci-app-openlist2=y
         CONFIG_PACKAGE_luci-app-iptvhelper=y
         CONFIG_PACKAGE_luci-app-udpxy=y
@@ -137,7 +134,6 @@ jobs:
       run: |
         cd openwrt
         make -j$(nproc) || make -j1 V=s
-        echo "=== 编译完成后的剩余磁盘空间 ==="
         df -h /
 
     - name: Upload firmware to release
